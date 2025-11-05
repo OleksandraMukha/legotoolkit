@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Oleksandra’s LEGO Toolkit for TreeHacks</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --deep:#0b144f;
+  --star:#e7f1ff;
+  --paper:#fff5df; --frame:#5fb2ff; --frame-dark:#2e6fb0; --coil:#f2c051;
+  --blue:#1b3ea3; --text:#fff; --muted:#d7ddff;
+
+  --lego-green:#2faa57; --lego-green-dark:#1b7b3f;
+
+  --brick-blue-1:#90d6ff; --brick-blue-2:#70befe;
+  --brick-green-1:#8fe8b8; --brick-green-2:#66d6a2;
+  --brick-mint-1:#b7f6ea; --brick-mint-2:#8feee0;
+}
+
+/* base */
+*{box-sizing:border-box}
+html,body{height:100%}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text);
+  font-family:"Space Grotesk",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--deep);
+  overflow-x:hidden;
+}
+
+/* subtle swirl + stars (keeps single dark background) */
+.bg-swirls{position:fixed; inset:-15vh -10vw; z-index:0; pointer-events:none;
+  background:repeating-radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.045) 0 6px, transparent 6px 18px);
+  opacity:.18; mix-blend-mode:screen;}
+#stars{position:fixed; inset:0; pointer-events:none; z-index:0}
+.star{position:absolute; width:2px; height:2px; background:var(--star); border-radius:50%; opacity:.85; animation:twinkle 3s ease-in-out infinite}
+.star.s2{width:3px;height:3px;opacity:.6;animation-duration:3.6s}
+.star.s3{width:1px;height:1px;opacity:1;animation-duration:4.4s}
+@keyframes twinkle{50%{opacity:.15; transform:scale(.8)}}
+
+/* top nav (white LEGO brick) */
+.header{position:sticky; top:0; z-index:50; padding-top:.6rem}
+.nav{max-width:1120px; margin:0 auto; padding:0 1rem 1rem}
+.nav-brick{position:relative; display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:#fff; color:var(--blue); border-radius:16px; padding:.6rem .9rem;
+  box-shadow:0 10px 28px rgba(0,0,0,.4), inset 0 -6px 0 rgba(0,0,0,.08);}
+.nav-studs{position:absolute; top:-16px; left:16px; right:16px; height:16px; display:flex; gap:12px; justify-content:space-between}
+.nav-studs span{width:42px; height:16px; border-radius:10px 10px 0 0; background:linear-gradient(180deg,#fff,#e9e9e9); box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.brand{font-weight:800; letter-spacing:.4px}
+.brand a{color:var(--blue); text-decoration:none}
+.nav-links a{color:var(--blue); text-decoration:none; font-weight:800; letter-spacing:.25px; padding:.4rem .6rem; border-radius:8px}
+.nav-links a:hover{background:rgba(27,62,163,.08)}
+
+/* hero sign */
+.hero{position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:4.6rem 1rem 3rem; text-align:center}
+.sign{
+  position:relative; display:inline-block;
+  margin:0 auto 2.1rem; /* ↑ increased space below sign (was 1.6rem) */
+  transform-style:preserve-3d
+}
+.sign .mast{position:absolute; left:50%; top:-74px; transform:translateX(-50%)}
+.sign .coil{width:52px; height:52px; border-radius:50%; border:6px solid var(--coil); border-top-color:transparent; margin:0 auto; opacity:.9}
+.sign .frame{position:relative; display:inline-block; padding:20px; border-radius:8px; background:var(--frame); border:6px solid var(--frame-dark); box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.sign .paper{background:var(--paper); color:#151515; border:4px solid rgba(0,0,0,.12); padding:22px 28px; border-radius:6px; min-width:320px; max-width:700px; font-family:"Kalam"; font-size:clamp(1.15rem,1.1rem + .5vw,1.6rem); line-height:1.35}
+.sign .pointer{position:absolute; left:50%; bottom:-36px; transform:translateX(-50%); width:0; height:0; border-left:18px solid transparent; border-right:18px solid transparent; border-top:36px solid var(--frame); filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.sign .ears{position:absolute; top:50%; transform:translateY(-50%); width:22px; height:36px; background:var(--coil); border-radius:50%/60% 60% 40% 40%; box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.sign .ears.left{left:-20px} .sign .ears.right{right:-20px}
+
+.subtitle{
+  max-width:860px;
+  margin:1rem auto 1.8rem; /* ↑ a touch more above & below paragraph (was .8rem auto 1.4rem) */
+  color:var(--muted); font-size:1.08rem
+}
+/* extra breathing room before green brick CTA */
+.subtitle + .brick-btn{
+  margin-top:1rem; /* ↑ a bit more gap before the button (was .65rem) */
+}
+
+/* green brick buttons / headings */
+.brick-btn, .brick-heading{
+  --h:74px;
+  display:inline-block; position:relative; margin-top:.2rem;
+  min-width:240px; padding:0 2.4rem;
+  background:linear-gradient(180deg, var(--lego-green), var(--lego-green-dark));
+  color:#e8ffee; font-weight:900; letter-spacing:1.2px; text-transform:uppercase; border-radius:16px; text-decoration:none;
+  box-shadow:0 18px 0 #145c33, 0 22px 36px rgba(0,0,0,.55);
+}
+.brick-btn{height:var(--h); line-height:var(--h); transition:transform .12s ease, box-shadow .12s ease, filter .12s ease}
+.brick-btn:hover{transform:translateY(3px); box-shadow:0 12px 0 #145c33, 0 14px 26px rgba(0,0,0,.5); filter:brightness(1.03)}
+.brick-btn:before, .brick-heading:before{
+  content:""; position:absolute; top:-18px; left:20px; right:20px; height:16px; border-radius:12px 12px 0 0;
+  background:radial-gradient(circle at 12% 40%, rgba(255,255,255,.55), rgba(255,255,255,0) 62%) 0 0/42px 100% repeat-x,
+             linear-gradient(180deg,#1fb15e,#15824a);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.15);
+}
+.brick-heading{padding:.9rem 1.8rem; margin:0 auto 1.2rem; line-height:1.2}
+
+/* sprites */
+.sprite{position:absolute; z-index:1; pointer-events:none; filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
+.float{animation:float 9s ease-in-out infinite; opacity:.96}
+@keyframes float{50%{transform:translateY(-14px)}}
+@media (max-width:900px){ .sprite{display:none} }
+
+/* sections/grid */
+.section{position:relative; z-index:1; max-width:1100px; margin:2.2rem auto; padding:1rem}
+.grid{display:grid; gap:24px}
+@media (min-width:860px){ .grid.cols-3{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:1200px){ .grid{gap:28px} }
+
+/* ===== Flip bricks ===== */
+.flipcard{perspective:1400px}
+.flip-inner{
+  position:relative; width:100%; min-height:360px;  /* taller so photo fits */
+  transform-style:preserve-3d; transition:transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.flipcard:focus-within .flip-inner,
+.flipcard:hover .flip-inner{ transform:rotateY(180deg) }
+
+/* both faces share LEGO styling */
+.face{
+  --face:#8fe8b8; --face2:#66d6a2;
+  position:absolute; inset:0; padding:1.15rem 1rem 1.3rem; border-radius:14px; color:#08264b;
+  background:linear-gradient(180deg, var(--face), var(--face2));
+  box-shadow:0 18px 32px rgba(0,0,0,.35), inset 0 -8px 0 rgba(0,0,0,.12), inset 3px 0 0 rgba(255,255,255,.08), inset -3px 0 0 rgba(0,0,0,.06);
+  backface-visibility:hidden; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+.face.front .title{
+  font-weight:900; text-transform:uppercase; letter-spacing:.8px; font-size:1.05rem;
+  display:flex; align-items:center; height:100%; justify-content:center; text-align:center;
+}
+.face.back{ transform:rotateY(180deg); }
+.face.back .label{font-weight:900; text-transform:uppercase; letter-spacing:.6px; margin:.1rem 0 .4rem}
+.face.back ul{margin:.1rem 0 0; padding-left:1.1rem} .face.back li{margin:.3rem 0}
+
+/* studs */
+.studs{position:absolute; display:grid; grid-template-columns:repeat(4,34px); gap:12px; top:-20px; left:18px}
+.studs span{width:34px; height:18px; border-radius:10px 10px 0 0; display:block; background:linear-gradient(180deg,#b9f7dd,#70d9a8); box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.face.blue{ --face:var(--brick-blue-1); --face2:var(--brick-blue-2) }
+.face.green{ --face:var(--brick-green-1); --face2:var(--brick-green-2) }
+.face.mint{ --face:var(--brick-mint-1); --face2:var(--brick-mint-2) }
+
+/* photo inside the brick */
+.hack-photo{
+  width:100%; max-width:470px; align-self:center;
+  border-radius:16px; border:4px solid rgba(255,255,255,.8);
+  box-shadow:0 14px 26px rgba(0,0,0,.35);
+  margin:.75rem auto 0;
+}
+
+/* headings/paragraphs */
+.section h3{margin:.4rem 0 .8rem; font-weight:800}
+.section p{margin:.2rem auto 0; color:var(--muted)}
+
+/* centered contact links */
+.contact-links{display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap}
+.contact-links a{color:#fff; text-decoration:underline}
+
+/* tap-to-flip accessibility */
+.flipcard a{position:absolute; inset:0; outline:none}
+.flipcard a:focus{box-shadow:0 0 0 3px #fff4}
+</style>
+</head>
+<body>
+
+<div class="bg-swirls" aria-hidden="true"></div>
+<div id="stars" aria-hidden="true"></div>
+
+<header class="header">
+  <nav class="nav" aria-label="Primary">
+    <div class="nav-brick">
+      <div class="nav-studs"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="brand"><a href="#mission">LEGO Toolkit</a></div>
+      <div class="nav-links" style="display:flex;gap:6px;flex-wrap:wrap">
+        <a href="#mission">Mission</a>
+        <a href="#toolkit">Building Bricks</a>
+        <a href="#special">Special Pieces</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<section id="mission" class="hero">
+  <div class="sign" aria-label="Signboard">
+    <div class="mast"><div class="coil" style="border-width:5px;border-bottom-color:var(--coil)"></div></div>
+    <div class="frame">
+      <div class="paper">Oleksandra’s LEGO Toolkit for TreeHacks</div>
+      <div class="pointer"></div>
+      <div class="ears left"></div><div class="ears right"></div>
+    </div>
+  </div>
+
+  <p class="subtitle">
+    This page is my own LEGO toolkit, the pieces I want to bring with me to TreeHacks. Like any kit, it has building bricks, an instruction manual, and special pieces.
+  </p>
+
+  <a class="brick-btn" href="#toolkit">Building Bricks</a>
+
+  <!-- floating bricks and extra HackTrees -->
+  <div class="sprite float" style="left:6%; top:18%">
+    <svg width="160" height="110" viewBox="0 0 160 110" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="34" width="140" height="60" rx="14" fill="#6fffe9"/>
+      <rect x="28" y="14" width="28" height="20" rx="10" fill="#9cfff1"/>
+      <rect x="66" y="14" width="28" height="20" rx="10" fill="#9cfff1"/>
+      <rect x="104" y="14" width="28" height="20" rx="10" fill="#9cfff1"/>
+    </svg>
+  </div>
+
+  <!-- HackTree sprites -->
+  <div class="sprite float" style="right:6%; top:10%; animation-duration:12s">
+    <svg width="110" height="150" viewBox="0 0 110 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="46" y="118" width="18" height="26" rx="4" fill="#a56b3a"/>
+      <g fill="#2db563">
+        <rect x="12" y="98" width="86" height="22" rx="10"/>
+        <rect x="24" y="78" width="62" height="22" rx="10"/>
+        <rect x="34" y="58" width="42" height="22" rx="10"/>
+        <circle cx="55" cy="52" r="8" fill="#ffd166"/>
+      </g>
+    </svg>
+  </div>
+  <div class="sprite float" style="left:2%; top:64%; animation-duration:10.5s">
+    <svg width="90" height="120" viewBox="0 0 110 150" xmlns="http://www.w3.org/2000/svg">
+      <rect x="46" y="118" width="18" height="26" rx="4" fill="#a56b3a"/>
+      <g fill="#2db563">
+        <rect x="12" y="98" width="86" height="22" rx="10"/>
+        <rect x="24" y="78" width="62" height="22" rx="10"/>
+        <rect x="34" y="58" width="42" height="22" rx="10"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== BUILDING BRICKS (flip) ===== -->
+<section id="toolkit" class="section">
+  <div class="grid cols-3">
+
+    <!-- Tech Knowledge -->
+    <div class="flipcard">
+      <div class="flip-inner">
+        <div class="face front blue">
+          <div class="studs"><span></span><span></span><span></span><span></span></div>
+          <div class="title">Tech Knowledge</div>
+          <a href="#" aria-label="Flip card"></a>
+        </div>
+        <div class="face back blue">
+          <div class="studs" aria-hidden="true" style="opacity:.55"><span></span><span></span><span></span><span></span></div>
+          <div class="label">Tech Knowledge</div>
+          <ul>
+            <li>Python — 100 Days of Code, self-taught</li>
+            <li>HTML, CSS</li>
+            <li>Data science courses at LSE</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finance Industry -->
+    <div class="flipcard">
+      <div class="flip-inner">
+        <div class="face front green">
+          <div class="studs"><span></span><span></span><span></span><span></span></div>
+          <div class="title">Finance Industry</div>
+          <a href="#" aria-label="Flip card"></a>
+        </div>
+        <div class="face back green">
+          <div class="studs" aria-hidden="true" style="opacity:.55"><span></span><span></span><span></span><span></span></div>
+          <div class="label">Finance Industry</div>
+          <ul>
+            <li>Computational Finance (Babson)</li>
+            <li>Tech Investment Banking, Deutsche Bank</li>
+            <li>Babson College Fund</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hackathon Experience with photo INSIDE the brick -->
+    <div class="flipcard">
+      <div class="flip-inner">
+        <div class="face front mint">
+          <div class="studs"><span></span><span></span><span></span><span></span></div>
+          <div class="title">Hackathon Experience</div>
+          <a href="#" aria-label="Flip card"></a>
+        </div>
+        <div class="face back mint">
+          <div class="studs" aria-hidden="true" style="opacity:.55"><span></span><span></span><span></span><span></span></div>
+          <div class="label">Hackathon Experience</div>
+          <ul><li>MIT Hackathon participant</li></ul>
+          <img src="hack.jpeg" alt="Oleksandra at a hackathon" class="hack-photo">
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== SPECIAL PIECES ===== -->
+<section id="special" class="section" style="text-align:center">
+  <div class="brick-heading">Special Pieces</div>
+  <p style="max-width:860px; margin:10px auto 0">
+    I am compatible with other LEGO sets. Having lived and studied across four countries, I love connecting and co-creating. The magic is not just in the bricks, it is in how they connect.
+  </p>
+</section>
+
+<!-- ===== CONTACT (brick heading + centered links) ===== -->
+<section id="contact" class="section" style="text-align:center">
+  <div class="brick-heading">Mission Control</div>
+  <div class="contact-links" style="margin-top:10px">
+    <a href="mailto:omukha1@babson.edu">Email</a>
+    <span>·</span>
+    <a href="https://www.linkedin.com/in/oleksandramukha/" target="_blank" rel="noopener">LinkedIn</a>
+    <span>·</span>
+    <a href="https://github.com/OleksandraMukha" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</section>
+
+<footer style="text-align:center;color:var(--muted);padding:2rem 1rem 3rem">
+  Made with 💕 blocks & stardust · © 2025
+</footer>
+
+<script>
+/* star field */
+const starLayer=document.getElementById('stars');
+const count=Math.min(180, Math.floor(window.innerWidth/8));
+for(let i=0;i<count;i++){
+  const s=document.createElement('div');
+  s.className='star '+(['','s2','s3'][Math.floor(Math.random()*3)]);
+  s.style.left=Math.random()*100+'%';
+  s.style.top=Math.random()*100+'%';
+  starLayer.appendChild(s);
+}
+
+/* tap-to-flip on mobile (toggle) */
+document.querySelectorAll('.flipcard').forEach(card=>{
+  card.addEventListener('click', e=>{
+    if(e.target.tagName.toLowerCase()==='a'){ e.preventDefault(); }
+    card.classList.toggle('active');
+    card.querySelector('.flip-inner').style.transform =
+      card.classList.contains('active') ? 'rotateY(180deg)' : '';
+  });
+});
+</script>
+</body>
+</html>
